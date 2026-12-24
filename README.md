@@ -2,6 +2,8 @@
 
 # Brisa Info
 
+<p align="center"><img src="docs/tela.png" width="80%" alt="Captura de tela no tablet"></p>
+
 Tempo, notícias, câmbio, rádio e podcasts para tablets fracos (Brisa OS, Ainol Novo 7 / A13). **Todo o trabalho pesado
 fica no servidor:** buscar as fontes da Internet, juntar, limpar o HTML e converter o áudio. O tablet recebe só umas
 linhas de texto (TAB entre os campos, UTF-8) e MP3 simples, que o `mpg123` toca.

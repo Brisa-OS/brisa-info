@@ -2,6 +2,8 @@
 
 # Brisa Info
 
+<p align="center"><img src="docs/tela.png" width="80%" alt="Screenshot on the tablet"></p>
+
 **Weather, news, currency rates, radio and podcasts for weak tablets.** A small home server fetches the sources,
 merges them, strips the HTML and converts the audio. The tablet receives only a few lines of text (tab-separated,
 UTF-8) and plain MP3 that `mpg123` can play.
