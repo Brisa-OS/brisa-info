@@ -1,0 +1,70 @@
+# brisa-conversor — catálogo "en" (texto em português<TAB>tradução). scripts/idioma.py extrair/verificar.
+Conversor	Converter
+Moedas	Currencies
+Comprimento	Length
+Massa	Mass
+Temperatura	Temperature
+Volume	Volume
+Área	Area
+Velocidade	Speed
+Dados	Data
+milímetro	millimeter
+centímetro	centimeter
+metro	meter
+quilômetro	kilometer
+polegada	inch
+pé	foot
+jarda	yard
+milha	mile
+milha náutica	nautical mile
+miligrama	milligram
+grama	gram
+quilograma	kilogram
+tonelada	tonne
+onça	ounce
+libra	pound
+arroba	arroba (15 kg)
+mililitro	milliliter
+litro	liter
+metro cúbico	cubic meter
+colher de chá	teaspoon
+c. chá	tsp
+colher de sopa	tablespoon
+c. sopa	tbsp
+xícara	cup
+xíc.	cup
+onça fluida (EUA)	fluid ounce (US)
+galão (EUA)	gallon (US)
+galão (Reino Unido)	gallon (UK)
+centímetro²	square centimeter
+metro²	square meter
+hectare	hectare
+quilômetro²	square kilometer
+alqueire paulista	alqueire (São Paulo)
+alq. SP	alq. SP
+alqueire mineiro	alqueire (Minas)
+alq. MG	alq. MG
+acre	acre
+pé²	square foot
+quilômetro por hora	kilometer per hour
+metro por segundo	meter per second
+milha por hora	mile per hour
+nó	knot
+Real	Brazilian real
+Configure o servidor em /mnt/sd/info.conf	Set up the server in /mnt/sd/info.conf
+Token recusado (veja /mnt/sd/info.conf)	Token refused (see /mnt/sd/info.conf)
+Sem conexão: usando a última cotação guardada.	Offline: using the last saved rates.
+Buscando a cotação…	Getting the rates…
+Sem cotação ainda.	No rates yet.
+De	From
+Para	To
+ · cotação guardada (%s)	 · saved rates (%s)
+ · cotação %s	 · rates %s
+Atualizando a cotação…	Updating the rates…
+‹ Voltar	‹ Back
+O que converter?	What to convert?
+Converter para	Convert to
+Converter de	Convert from
+agora	now
+há %ld min	%ld min ago
+há %ld h	%ld h ago

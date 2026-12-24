@@ -1,0 +1,21 @@
+# brisa-noticias — catálogo "en" (texto em português<TAB>tradução). scripts/idioma.py extrair/verificar.
+Notícias	News
+Configure o servidor em /mnt/sd/info.conf	Set up the server in /mnt/sd/info.conf
+Token recusado (veja /mnt/sd/info.conf)	Token refused (see /mnt/sd/info.conf)
+Sem conexão com o servidor.	No connection to the server.
+O servidor não conseguiu as notícias agora.	The server could not get the news now.
+‹ Voltar	‹ Back
+Escolha a fonte	Choose the source
+Todas as fontes	All sources
+Buscando as notícias…	Getting the news…
+Nenhuma notícia.	No news.
+Sem rede · lista de %s	Offline · list from %s
+Atualizado %s	Updated %s
+Atualizando…	Updating…
+(esta fonte não manda resumo)	(this source sends no summary)
+Carregando…	Loading…
+Lista de fontes indisponível.	Source list unavailable.
+agora	now
+há %ld min	%ld min ago
+há %ld h	%ld h ago
+Todas as marcadas (%d de %d)	All checked (%d of %d)

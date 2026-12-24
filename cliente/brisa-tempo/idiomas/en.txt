@@ -1,0 +1,45 @@
+# brisa-tempo — catálogo "en" (texto em português<TAB>tradução). scripts/idioma.py extrair/verificar.
+Tempo	Weather
+Céu limpo	Clear sky
+Quase limpo	Mostly clear
+Parcialmente nublado	Partly cloudy
+Nublado	Cloudy
+Neblina	Fog
+Garoa	Drizzle
+Chuva forte	Heavy rain
+Chuva	Rain
+Neve	Snow
+Pancadas de chuva	Rain showers
+Trovoadas	Thunderstorms
+Configure o servidor em /mnt/sd/info.conf	Set up the server in /mnt/sd/info.conf
+Resposta estranha do servidor.	Unexpected answer from the server.
+Token recusado (veja /mnt/sd/info.conf)	Token refused (see /mnt/sd/info.conf)
+Sem conexão com o servidor.	No connection to the server.
+O servidor não conseguiu a previsão (%d).	The server could not get the forecast (%d).
+Nenhuma cidade com esse nome.	No city with this name.
+Domingo	Sunday
+Segunda	Monday
+Terça	Tuesday
+Quarta	Wednesday
+Quinta	Thursday
+Sexta	Friday
+Sábado	Saturday
+Hoje	Today
+Amanhã	Tomorrow
+‹ Voltar	‹ Back
+Nome da cidade	City name
+Escolher cidade	Choose city
+Buscando a previsão…	Getting the forecast…
+Sem previsão ainda.	No forecast yet.
+Sensação %d° · Umidade %d%%	Feels like %d° · Humidity %d%%
+Vento %d km/h	Wind %d km/h
+ · Sol %s–%s	 · Sun %s–%s
+Sem rede · previsão de %s	Offline · forecast from %s
+Atualizado %s	Updated %s
+Atualizando…	Updating…
+Automática (pela rede de casa)	Automatic (by the home network)
+O servidor descobre a cidade pelo endereço da Internet	The server finds the city from the Internet address
+Buscando…	Searching…
+agora	now
+há %ld min	%ld min ago
+há %ld h	%ld h ago

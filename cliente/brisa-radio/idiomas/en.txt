@@ -1,0 +1,34 @@
+# brisa-radio — catálogo "en" (texto em português<TAB>tradução). scripts/idioma.py extrair/verificar.
+Rádio e podcasts	Radio and podcasts
+Configure o servidor em /mnt/sd/info.conf	Set up the server in /mnt/sd/info.conf
+Token recusado (veja /mnt/sd/info.conf)	Token refused (see /mnt/sd/info.conf)
+Sem conexão com o servidor.	No connection to the server.
+O servidor não conseguiu agora. Tente de novo.	The server could not do it now. Try again.
+Podcast seguido.	Podcast followed.
+Deixou de seguir.	Unfollowed.
+Nada encontrado.	Nothing found.
+Nenhum podcast seguido. Toque na lupa para buscar.	No podcast followed. Tap the magnifier to search.
+Lista vazia.	Empty list.
+Não consegui iniciar o tocador.	Could not start the player.
+Servidor ocupado; tente daqui a pouco.	Server busy; try again in a moment.
+Esta rádio não respondeu. Escolha outra.	This station did not answer. Choose another one.
+Episódio terminado.	Episode finished.
+A rádio parou. Toque ▶ para tentar de novo.	The station stopped. Tap ▶ to try again.
+O áudio parou. Toque ▶ para continuar.	The audio stopped. Tap ▶ to continue.
+Nome da rádio ou cidade	Station or city name
+Nome do podcast	Podcast name
+‹ Podcasts	‹ Podcasts
+Rádios	Stations
+Podcasts	Podcasts
+Carregando…	Loading…
+ · parou em %s	 · stopped at %s
+ · pronto	 · ready
+Toque para seguir	Tap to follow
+Conectando…	Connecting…
+ · pausado	 · paused
+Ao vivo	Live
+Parado	Stopped
+Seguindo…	Following…
+agora	now
+há %ld min	%ld min ago
+há %ld h	%ld h ago

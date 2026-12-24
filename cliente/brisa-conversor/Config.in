@@ -1,0 +1,9 @@
+config BR2_PACKAGE_BRISA_CONVERSOR
+	bool "brisa-conversor"
+	depends on BR2_PACKAGE_XORG7
+	select BR2_PACKAGE_XLIB_LIBX11
+	select BR2_PACKAGE_XLIB_LIBXTST
+	select BR2_PACKAGE_XLIB_LIBXI
+	select BR2_PACKAGE_CAIRO
+	help
+	  Brisa Conversor: unidades (sem rede) e moedas com o câmbio do dia do servidor Brisa Info (app da loja).

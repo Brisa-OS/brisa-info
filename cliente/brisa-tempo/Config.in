@@ -1,0 +1,9 @@
+config BR2_PACKAGE_BRISA_TEMPO
+	bool "brisa-tempo"
+	depends on BR2_PACKAGE_XORG7
+	select BR2_PACKAGE_XLIB_LIBX11
+	select BR2_PACKAGE_XLIB_LIBXTST
+	select BR2_PACKAGE_XLIB_LIBXI
+	select BR2_PACKAGE_CAIRO
+	help
+	  Brisa Tempo: previsão do tempo (hoje + 5 dias) lida do servidor Brisa Info (app da loja).

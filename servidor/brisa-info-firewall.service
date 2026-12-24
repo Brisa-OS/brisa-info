@@ -1,0 +1,12 @@
+[Unit]
+Description=Brisa Info: regras DOCKER-USER
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/brisa-info/firewall-docker.sh aplicar
+ExecStop=/opt/brisa-info/firewall-docker.sh limpar
+[Install]
+WantedBy=docker.service
