@@ -8,3 +8,7 @@ EXEC="tempo"
 ICONE="tempo/icone.png"
 REV="3"
 JANELA="tempo"
+# cortina (24/12, docs/36 §10.3): ícone em tempo/raiz/usr/share/estacao/cortina/tempo.png (scripts/icones-cortina.py)
+CORTINA="1"
+CORTINA_NOME="Tempo"
+CORTINA_NOME_en="Weather"

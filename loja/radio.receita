@@ -8,3 +8,7 @@ EXEC="radio"
 ICONE="radio/icone.png"
 REV="3"
 JANELA="radio"
+# cortina (24/12, docs/36 §10.3): ícone em radio/raiz/usr/share/estacao/cortina/radio.png (scripts/icones-cortina.py)
+CORTINA="1"
+CORTINA_NOME="Rádio"
+CORTINA_NOME_en="Radio"

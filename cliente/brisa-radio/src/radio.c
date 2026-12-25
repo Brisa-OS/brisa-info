@@ -211,7 +211,8 @@ static void seta_volta(double cx, double cy, const char *rot, int frente) {
     cairo_move_to(cr, ax + s * 7, ay - 5); cairo_line_to(cr, ax - s * 2, ay); cairo_line_to(cr, ax + s * 7, ay + 5); cairo_close_path(cr); cairo_fill(cr);
     est_texto(cr, rot, cx, cy + 5, 11, 1, 1, 26);
 }
-static double alt_player(void) { return s_id[0] ? 80 : 0; }
+static double KF(void) { return EST_FONTE > 1 ? EST_FONTE : 1; }   /* F6: alturas crescem com o texto */
+static double alt_player(void) { return s_id[0] ? 80 * KF() : 0; }
 static void desenha_topo(void) {
     double m = 10, bh = 52, y = 8;
     est_cor(cr, T.barra, 1); cairo_rectangle(cr, 0, 0, W, bh + 16); cairo_fill(cr);
@@ -223,7 +224,8 @@ static void desenha_topo(void) {
         if (busca[0]) est_mt_campo(cr, busca, NULL, fx + 16, y + bh / 2 + 6, 16, fw - 32, y + 10, bh - 20);   /* toque longo (22/12) */
         else est_mt.tem = 0;
         est_cor(cr, busca[0] ? T.texto : T.texto2, busca[0] ? 1 : 0.8);
-        double lw = est_texto(cr, busca[0] ? busca : aba == A_RADIOS ? _("Nome da rádio ou cidade") : _("Nome do podcast"), fx + 16, y + bh / 2 + 6, 16, 0, 0, fw - 32);
+        EST_TEXTO_RESPONSIVO = !busca[0];   /* campo com texto: encolhe como antes (o est_mt_campo usa o mesmo desenho) */
+        double lw = est_texto(cr, busca[0] ? busca : aba == A_RADIOS ? _("Nome da rádio ou cidade") : _("Nome do podcast"), fx + 16, y + bh / 2 + 6, 16, 0, 0, fw - 32); EST_TEXTO_RESPONSIVO = 1;
         if (!est_mt.tudo) { est_cor(cr, T.destaque, 1); cairo_rectangle(cr, fx + 16 + (busca[0] ? lw : 0) + 2, y + 12, 2, bh - 24); cairo_fill(cr); }
         zona(fx, y, fw, bh, Z_CAMPO);
         return;
@@ -251,7 +253,7 @@ static void desenha_topo(void) {
     est_ret(cr, bx, y, 60, bh, 14); est_cor(cr, T.lateral, 1); cairo_fill(cr); est_glifo(cr, "setas", bx + 30, y + bh / 2, 24, T.texto2, pedindo ? 0.4 : 1);
     zona(bx, y, 60, bh, Z_ATUALIZA);
 }
-static double ih_de(void) { return aba == A_EPIS && !buscando ? 92 : 70; }
+static double ih_de(void) { return (aba == A_EPIS && !buscando ? 92 : 70) * KF(); }
 static void desenha_lista(void) {
     double m = 10, y = 52 + 16 + 8, area = H - y - alt_player(), ih = ih_de();
     double maxr = nit * ih - area + 8; if (maxr < 0) maxr = 0;
@@ -277,15 +279,15 @@ static void desenha_lista(void) {
         else est_glifo(cr, "pulso", ix, cy, 26, T.texto2, 1);
         double tx = m + 62, tw = W - 2 * m - 76;
         if (x->tipo == 'e') {
-            est_cor(cr, T.texto, 1); int nl = info_quebra(cr, x->t1, tx, iy + 26, 15, 1, tw, 20, 2, 1);
+            est_cor(cr, T.texto, 1); int nl = info_quebra(cr, x->t1, tx, iy + 26 * KF(), 15, 1, tw, 20 * KF(), 2, 1);
             char s[120], q[40] = "", du[24] = ""; info_quando((time_t)x->data, q, sizeof q); if (x->dur) hms(x->dur, du, sizeof du);
             int p = pos_le(x->id);
             char ps[40] = ""; if (p > 30) { char h2[24]; hms(p, h2, sizeof h2); snprintf(ps, sizeof ps, _(" · parou em %s"), h2); }
             snprintf(s, sizeof s, "%s%s%s%s%s", q, du[0] ? " · " : "", du, ps, x->pronto ? _(" · pronto") : "");
-            est_cor(cr, T.texto2, 1); est_texto(cr, s, tx, iy + 26 + nl * 20 + 6, 12.5, 0, 0, tw);
+            est_cor(cr, T.texto2, 1); est_texto(cr, s, tx, iy + (26 + nl * 20 + 6) * KF(), 12.5, 0, 0, tw);
         } else {
-            est_cor(cr, T.texto, 1); est_texto(cr, x->t1, tx, iy + 28, 16.5, 1, 0, tw);
-            est_cor(cr, T.texto2, 1); est_texto(cr, x->tipo == 'b' ? (x->t2[0] ? x->t2 : _("Toque para seguir")) : x->t2, tx, iy + 50, 13, 0, 0, tw);
+            est_cor(cr, T.texto, 1); est_texto(cr, x->t1, tx, iy + 28 * KF(), 16.5, 1, 0, tw);
+            est_cor(cr, T.texto2, 1); est_texto(cr, x->tipo == 'b' ? (x->t2[0] ? x->t2 : _("Toque para seguir")) : x->t2, tx, iy + 50 * KF(), 13, 0, 0, tw);
         }
         double a = iy > y ? iy : y, b = iy + ih - 8 < y + area ? iy + ih - 8 : y + area;
         if (b - a >= 30) zona(m, a, W - 2 * m, b - a, Z_ITEM + k);
@@ -297,6 +299,7 @@ static void desenha_lista(void) {
 }
 static void desenha_player(void) {
     if (!s_id[0]) return;
+    if (est_tlog_ok) est_tlog(cr, "⧉camada", 0, 0, 0, 0, 0, 0, 0);   /* F6: a barra do tocador cobre o pé da lista (texto-apps) */
     double ph = alt_player(), y = H - ph;
     est_cor(cr, T.barra, 1); cairo_rectangle(cr, 0, y, W, ph); cairo_fill(cr);
     double bw = 64, bh = 60, by = y + (ph - bh) / 2, x = W - 10;
@@ -311,13 +314,13 @@ static void desenha_player(void) {
     zona(x, by, bw + 8, bh, Z_P_TOCA);
     if (ep) { x -= bw + 8; est_ret(cr, x, by, bw, bh, 14); est_cor(cr, T.cartao, 1); cairo_fill(cr); seta_volta(x + bw / 2, by + bh / 2, "15", 0); zona(x, by, bw, bh, Z_P_VOLTA); }
     double tw = x - 26;
-    est_cor(cr, T.barra_txt, 1); est_texto(cr, s_tit, 16, y + 32, 15.5, 1, 0, tw);
+    est_cor(cr, T.barra_txt, 1); est_texto(cr, s_tit, 16, y + 32 * KF(), 15.5, 1, 0, tw);
     char s[200], a[24], b[24];
     if (sestado == S_ERRO || (sestado == S_PARADO && s_msg[0])) snprintf(s, sizeof s, "%s", s_msg);
     else if (sestado == S_CONECTANDO) snprintf(s, sizeof s, "%s", _("Conectando…"));
     else if (ep) { hms(s_posicao(), a, sizeof a); hms(s_dur, b, sizeof b); snprintf(s, sizeof s, "%s / %s%s", a, b, sestado == S_PAUSADO ? _(" · pausado") : ""); }
     else snprintf(s, sizeof s, "%s%s", sestado == S_TOCANDO ? _("Ao vivo") : _("Parado"), s_sub[0] ? " · " : ""), strncat(s, s_sub, sizeof s - strlen(s) - 1);
-    est_cor(cr, sestado == S_ERRO ? "#ff9b8f" : T.barra_txt, 0.85); est_texto(cr, s, 16, y + 58, 13, 0, 0, tw);
+    est_cor(cr, sestado == S_ERRO ? "#ff9b8f" : T.barra_txt, 0.85); est_texto(cr, s, 16, y + 58 * KF(), 13, 0, 0, tw);
     if (ep && s_dur > 0 && sestado != S_ERRO) {   /* barrinha de progresso */
         double f = (double)s_posicao() / s_dur; if (f > 1) f = 1;
         if (f < 0) f = 0;
@@ -400,7 +403,34 @@ static void tecla(XKeyEvent *k) {
     busca_pend = 1; t_busca = agora_s() + 0.9;
 }
 static void ao_sinal(int s) { (void)s; sair = 1; }
+/* prévia sem X (F6, 24/12): RADIO_PNG=saida.png [RADIO_W/RADIO_H] [RADIO_TELA=0 rádios|1 episódios|2 busca]; dados fixos, sem rede */
+static int previa(const char *png) {
+    tema_carrega(); idioma_inicia("radio");
+    if (getenv("RADIO_W")) W = atoi(getenv("RADIO_W"));
+    if (getenv("RADIO_H")) H = atoi(getenv("RADIO_H"));
+    int t = getenv("RADIO_TELA") ? atoi(getenv("RADIO_TELA")) : 0;
+    static const char *R[][2] = {{"Rádio Jovem Pan FM São Paulo", "São Paulo, SP · MP3 128k"}, {"CBN Rio de Janeiro", "Rio de Janeiro, RJ · AAC"},
+        {"Rádio Gaúcha", "Porto Alegre, RS · MP3"}, {"BandNews FM Belo Horizonte 89,5", "Belo Horizonte, MG · AAC+ 64k"}, {"Antena 1", "São Paulo · MP3"}};
+    static const char *E[] = {"Episódio 245: como a inteligência artificial está mudando o trabalho no campo e na cidade", "Entrevista especial de fim de ano", "Resumo da semana"};
+    if (t == 1) {
+        aba = A_EPIS; snprintf(pod_id, sizeof pod_id, "p1"); snprintf(pod_nome, sizeof pod_nome, "Café da Manhã — o podcast diário de notícias");
+        for (int i = 0; i < 3; i++) { Item *x = novo(); x->tipo = 'e'; snprintf(x->id, sizeof x->id, "e%d", i); snprintf(x->t1, sizeof x->t1, "%s", E[i]);
+            x->data = time(NULL) - (i + 1) * 90000L; x->dur = 1800 + i * 600; x->pronto = i == 0; }
+        s_tipo = 'e'; snprintf(s_id, sizeof s_id, "e0"); snprintf(s_tit, sizeof s_tit, "%s", E[0]); s_dur = 2400; s_pos0 = 754; sestado = S_PAUSADO;
+    } else if (t == 2) {
+        aba = A_PODCASTS; buscando = 1; snprintf(busca, sizeof busca, "ciência");
+        for (int i = 0; i < 2; i++) { Item *x = novo(); x->tipo = 'b'; snprintf(x->url, sizeof x->url, "http://x/%d", i); snprintf(x->t1, sizeof x->t1, i ? "Ciência Suja" : "Dragões de Garagem — ciência para todos");
+            snprintf(x->t2, sizeof x->t2, "%s", i ? "" : "Divulgação científica com bom humor"); }
+    } else {
+        for (int i = 0; i < 5; i++) { Item *x = novo(); x->tipo = 'r'; snprintf(x->id, sizeof x->id, "r%d", i); snprintf(x->t1, sizeof x->t1, "%s", R[i][0]); snprintf(x->t2, sizeof x->t2, "%s", R[i][1]); }
+        s_tipo = 'r'; snprintf(s_id, sizeof s_id, "r1"); snprintf(s_tit, sizeof s_tit, "%s", R[1][0]); snprintf(s_sub, sizeof s_sub, "%s", R[1][1]); sestado = S_PARADO;
+    }
+    sup = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H); cr = cairo_create(sup);
+    desenha(); cairo_surface_write_to_png(sup, png); return 0;
+}
 int main(void) {
+    EST_TEXTO_RESPONSIVO = 1;   /* F6 (24/12): rótulos com limite abreviam / "…" em vez de encolher sem fim */
+    if (getenv("RADIO_PNG")) return previa(getenv("RADIO_PNG"));
     if (!(d = XOpenDisplay(NULL))) { fprintf(stderr, "radio: sem DISPLAY\n"); return 1; }
     tema_carrega();
     if (est_ja_aberto(d, "radio")) return 0;

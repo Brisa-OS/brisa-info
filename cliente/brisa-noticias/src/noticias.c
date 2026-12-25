@@ -283,7 +283,26 @@ static void toque(int z) {
     }
 }
 static void ao_sinal(int s) { (void)s; sair = 1; }
+/* prévia sem X (F6, 24/12): NOTICIAS_PNG=saida.png [NOTICIAS_W/_H] [NOTICIAS_TELA=0 lista|1 ler|2 fontes]; dados fixos, sem rede */
+static int previa(const char *png) {
+    tema_carrega(); idioma_inicia("noticias");
+    if (getenv("NOTICIAS_W")) W = atoi(getenv("NOTICIAS_W"));
+    if (getenv("NOTICIAS_H")) H = atoi(getenv("NOTICIAS_H"));
+    sup = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H); cr = cairo_create(sup);
+    char fb[] = "f\tg1\tG1\nf\tfolha\tFolha de S.Paulo\nf\tbbc\tBBC News Brasil\nf\tagbr\tAgência Brasil\nf\ttecno\tTecnoblog\n";
+    interpreta_feeds(fb);
+    char nb[1200]; long t0 = (long)time(NULL);
+    snprintf(nb, sizeof nb, "n\tg1\t%ld\tGoverno anuncia novo programa de incentivo à energia solar em escolas públicas de todo o país\tO programa prevê painéis em 5 mil escolas até 2028, com economia estimada de 30%% na conta de luz.\n"
+             "n\tbbc\t%ld\tCientistas descobrem nova espécie de sapo na Mata Atlântica\tA espécie, menor que uma unha, foi achada no litoral paulista.\n"
+             "n\ttecno\t%ld\tTablet antigo ganha vida nova com sistema leve\t\n", t0 - 1800, t0 - 7200, t0 - 90000);
+    interpreta(nb); quando = t0 - 600; snprintf(marcadas, sizeof marcadas, "g1,folha,bbc");
+    int t = getenv("NOTICIAS_TELA") ? atoi(getenv("NOTICIAS_TELA")) : 0;
+    tela = t == 1 ? T_LER : t == 2 ? T_FONTES : T_LISTA; lendo = 0;
+    desenha(); cairo_surface_write_to_png(sup, png); return 0;
+}
 int main(void) {
+    EST_TEXTO_RESPONSIVO = 1;   /* F6 (24/12): rótulos com limite abreviam / "…" em vez de encolher sem fim */
+    if (getenv("NOTICIAS_PNG")) return previa(getenv("NOTICIAS_PNG"));
     if (!(d = XOpenDisplay(NULL))) { fprintf(stderr, "noticias: sem DISPLAY\n"); return 1; }
     tema_carrega();
     if (est_ja_aberto(d, "noticias")) return 0;

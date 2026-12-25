@@ -239,7 +239,7 @@ static void desenha_topo(void) {
         if (busca[0]) est_mt_campo(cr, busca, NULL, fx + 16, y + bh / 2 + 6, 16, fw - 32, y + 10, bh - 20);   /* toque longo (22/12) */
         else est_mt.tem = 0;
         est_cor(cr, busca[0] ? T.texto : T.texto2, busca[0] ? 1 : 0.8);
-        double lw = est_texto(cr, busca[0] ? busca : _("Nome da cidade"), fx + 16, y + bh / 2 + 6, 16, 0, 0, fw - 32);
+        EST_TEXTO_RESPONSIVO = 0; double lw = est_texto(cr, busca[0] ? busca : _("Nome da cidade"), fx + 16, y + bh / 2 + 6, 16, 0, 0, fw - 32); EST_TEXTO_RESPONSIVO = 1;   /* campo em edição: encolhe, sem "…" */
         if (!est_mt.tudo) { est_cor(cr, T.destaque, 1); cairo_rectangle(cr, fx + 16 + (busca[0] ? lw : 0) + 2, y + 12, 2, bh - 24); cairo_fill(cr); }
         zona(fx, y, fw, bh, Z_BUSCA);
         return;
@@ -247,7 +247,7 @@ static void desenha_topo(void) {
     double aw = 60, cw = W - 3 * m - aw;
     est_ret(cr, m, y, cw, bh, 14); est_cor(cr, T.lateral, 1); cairo_fill(cr);
     est_glifo(cr, "globo", m + 28, y + bh / 2, 24, T.texto2, 1);
-    est_cor(cr, T.texto, 1); est_texto(cr, cidade[0] ? cidade : _("Escolher cidade"), m + 50, y + bh / 2 + 7, 18, 1, 0, cw - 64);
+    est_cor(cr, T.texto, 1); est_rotulo(cr, cidade[0] ? cidade : _("Escolher cidade"), m + 50, y + bh / 2 + 7, cw - 64, 18, 1, 0);
     zona(m, y, cw, bh, Z_CIDADE);
     double ax = W - m - aw;
     est_ret(cr, ax, y, aw, bh, 14); est_cor(cr, T.destaque, pedindo ? 0.5 : 1); cairo_fill(cr);
@@ -257,7 +257,7 @@ static void desenha_principal(void) {
     double m = 10, y0 = 52 + 16 + 8;
     if (!tem_dados) {
         est_cor(cr, T.texto2, 1);
-        est_texto(cr, pedindo ? _("Buscando a previsão…") : aviso[0] ? aviso : _("Sem previsão ainda."), W / 2.0, y0 + 80, 17, 0, 1, W - 40);
+        est_rotulo(cr, pedindo ? _("Buscando a previsão…") : aviso[0] ? aviso : _("Sem previsão ainda."), W / 2.0, y0 + 80, W - 40, 17, 0, 1);
         return;
     }
     int paisagem = W > H;
@@ -267,28 +267,29 @@ static void desenha_principal(void) {
     double ic = paisagem ? 104 : 96;
     icone_tempo(ag_cod, ag_dia, m + 20 + ic / 2, y0 + 16 + ic / 2, ic);
     char t[96]; snprintf(t, sizeof t, "%d°", ag_temp);
-    est_cor(cr, T.texto, 1); est_texto(cr, t, m + ic + 36, y0 + 76, 54, 1, 0, aw - ic - 50);
-    est_cor(cr, T.texto, 1); est_texto(cr, descricao(ag_cod), m + ic + 38, y0 + 104, 16, 1, 0, aw - ic - 50);
+    est_cor(cr, T.texto, 1); est_rotulo(cr, t, m + ic + 36, y0 + 76, aw - ic - 50, EST_FONTE > 1 ? 54 / EST_FONTE : 54, 1, 0);   /* F6: o número grande não cresce */
+    double dk = EST_FONTE > 1 ? EST_FONTE - 1 : 0;   /* F6: acima de 100% as linhas descem com o texto */
+    est_cor(cr, T.texto, 1); est_rotulo(cr, descricao(ag_cod), m + ic + 38, y0 + 104 + 12 * dk, aw - ic - 50, 16, 1, 0);
     est_cor(cr, T.texto2, 1);
-    snprintf(t, sizeof t, _("Sensação %d° · Umidade %d%%"), ag_sens, ag_umid); est_texto(cr, t, m + 18, y0 + ic + 44, 14.5, 0, 0, aw - 36);
+    snprintf(t, sizeof t, _("Sensação %d° · Umidade %d%%"), ag_sens, ag_umid); est_rotulo(cr, t, m + 18, y0 + ic + 44 + 12 * dk, aw - 36, 14.5, 0, 0);
     snprintf(t, sizeof t, _("Vento %d km/h"), ag_vento);
     if (ndias) { char s[80]; snprintf(s, sizeof s, _(" · Sol %s–%s"), dias[0].nasce, dias[0].poe); strncat(t, s, sizeof t - strlen(t) - 1); }
-    est_texto(cr, t, m + 18, y0 + ic + 66, 14.5, 0, 0, aw - 36);
+    est_rotulo(cr, t, m + 18, y0 + ic + 66 + 20 * dk, aw - 36, 14.5, 0, 0);
     /* próximas horas */
-    double hy = y0 + ic + 82, hh = ah - (hy - y0) - 30; if (hh > 110) { hy += (hh - 110) / 2; hh = 110; }
+    double hy = y0 + ic + 82 + 20 * dk, hh = ah - (hy - y0) - 30; if (hh > 110) { hy += (hh - 110) / 2; hh = 110; }
     if (nhoras && hh > 70) {
         int n = nhoras > 8 ? 8 : nhoras; double cw = (aw - 20) / n;
         for (int i = 0; i < n; i++) {
             double cx = m + 10 + cw * i + cw / 2;
-            est_cor(cr, T.texto2, 1); est_texto(cr, horas[i].hora, cx, hy + 16, 12.5, 0, 1, cw);
+            est_cor(cr, T.texto2, 1); est_rotulo(cr, horas[i].hora, cx, hy + 16, cw, 12.5, 0, 1);
             icone_tempo(horas[i].cod, horas[i].dia, cx, hy + 10 + hh / 2, cw * 0.8 < 40 ? cw * 0.8 : 40);
-            snprintf(t, sizeof t, "%d°", horas[i].temp); est_cor(cr, T.texto, 1); est_texto(cr, t, cx, hy + hh - 4, 14, 1, 1, cw);
+            snprintf(t, sizeof t, "%d°", horas[i].temp); est_cor(cr, T.texto, 1); est_rotulo(cr, t, cx, hy + hh - 4, cw, 14, 1, 1);
         }
     }
     char q[64]; info_quando(atualizado, q, sizeof q);
     est_cor(cr, offline ? T.perigo : T.texto2, 1);
     snprintf(t, sizeof t, offline ? _("Sem rede · previsão de %s") : _("Atualizado %s"), q);
-    est_texto(cr, pedindo ? _("Atualizando…") : t, m + 18, y0 + ah - 10, 12.5, 0, 0, aw - 36);
+    est_rotulo(cr, pedindo ? _("Atualizando…") : t, m + 18, y0 + ah - 10, aw - 36, 12.5, 0, 0);
     /* hoje + 5 dias */
     double lx = paisagem ? m + aw + m : m, ly = paisagem ? y0 : y0 + ah + m, lw = paisagem ? W - lx - m : W - 2 * m;
     double lh_tot = H - ly - m; int n = ndias > 6 ? 6 : ndias; double rh = lh_tot / n;
@@ -296,12 +297,12 @@ static void desenha_principal(void) {
         double ry = ly + i * rh; Dia *x = &dias[i];
         est_cartao(cr, lx, ry, lw, rh - 6, 0);
         double my = ry + (rh - 6) / 2;
-        est_cor(cr, T.texto, 1); est_texto(cr, dia_semana(x->data, i), lx + 14, my + 6, 15.5, 1, 0, lw * 0.3);
+        est_cor(cr, T.texto, 1); est_rotulo(cr, dia_semana(x->data, i), lx + 14, my + 6, lw * 0.3, 15.5, 1, 0);
         double isz = rh - 12 < 44 ? rh - 12 : 44;
         icone_tempo(x->cod, 1, lx + lw * 0.38, my, isz);
-        if (x->chuva >= 20) { snprintf(t, sizeof t, "%d%%", x->chuva); cairo_set_source_rgb(cr, 0.2, 0.5, 0.9); est_texto(cr, t, lx + lw * 0.38 + isz / 2 + 8, my + 5, 13, 1, 0, 60); }
-        snprintf(t, sizeof t, "%d°", x->max); est_cor(cr, T.texto, 1); est_texto(cr, t, lx + lw - 70, my + 6, 17, 1, 2, 60);
-        snprintf(t, sizeof t, "%d°", x->min); est_cor(cr, T.texto2, 1); est_texto(cr, t, lx + lw - 14, my + 6, 16, 0, 2, 50);
+        if (x->chuva >= 20) { snprintf(t, sizeof t, "%d%%", x->chuva); cairo_set_source_rgb(cr, 0.2, 0.5, 0.9); est_rotulo(cr, t, lx + lw * 0.38 + isz / 2 + 8, my + 5, 60, 13, 1, 0); }
+        snprintf(t, sizeof t, "%d°", x->max); est_cor(cr, T.texto, 1); est_rotulo(cr, t, lx + lw - 70, my + 6, 60, 17, 1, 2);
+        snprintf(t, sizeof t, "%d°", x->min); est_cor(cr, T.texto2, 1); est_rotulo(cr, t, lx + lw - 14, my + 6, 50, 16, 0, 2);
     }
 }
 static double rol_res, topo_res, alt_res;
@@ -313,19 +314,19 @@ static void desenha_cidade(void) {
     double iy = y - rol_res;
     est_cartao(cr, m, iy, W - 2 * m, ih - 8, 0);
     est_glifo(cr, "casa", m + 30, iy + (ih - 8) / 2, 24, T.destaque, 1);
-    est_cor(cr, T.texto, 1); est_texto(cr, _("Automática (pela rede de casa)"), m + 56, iy + 25, 16, 1, 0, W - 2 * m - 70);
-    est_cor(cr, T.texto2, 1); est_texto(cr, _("O servidor descobre a cidade pelo endereço da Internet"), m + 56, iy + 46, 12.5, 0, 0, W - 2 * m - 70);
+    est_cor(cr, T.texto, 1); est_rotulo(cr, _("Automática (pela rede de casa)"), m + 56, iy + 25, W - 2 * m - 70, 16, 1, 0);
+    est_cor(cr, T.texto2, 1); est_rotulo(cr, _("O servidor descobre a cidade pelo endereço da Internet"), m + 56, iy + 46, W - 2 * m - 70, 12.5, 0, 0);
     if (iy + ih > y) zona(m, iy > y ? iy : y, W - 2 * m, ih - 8 - (iy > y ? 0 : y - iy), Z_AUTO);
     for (int i = 0; i < nres; i++) {
         double ry = iy + (i + 1) * ih; if (ry > H) break;
         est_cartao(cr, m, ry, W - 2 * m, ih - 8, 0);
-        est_cor(cr, T.texto, 1); est_texto(cr, res[i].nome, m + 18, ry + 25, 16.5, 1, 0, W - 2 * m - 36);
+        est_cor(cr, T.texto, 1); est_rotulo(cr, res[i].nome, m + 18, ry + 25, W - 2 * m - 36, 16.5, 1, 0);
         char s[200]; snprintf(s, sizeof s, "%s%s%s", res[i].reg, res[i].reg[0] ? " · " : "", res[i].pais);
-        est_cor(cr, T.texto2, 1); est_texto(cr, s, m + 18, ry + 46, 13, 0, 0, W - 2 * m - 36);
+        est_cor(cr, T.texto2, 1); est_rotulo(cr, s, m + 18, ry + 46, W - 2 * m - 36, 13, 0, 0);
         double a = ry > y ? ry : y, b = ry + ih - 8 < H ? ry + ih - 8 : H; if (b - a >= 30) zona(m, a, W - 2 * m, b - a, Z_RES + i);
     }
-    if (pedindo) { est_cor(cr, T.texto2, 1); est_texto(cr, _("Buscando…"), W / 2.0, iy + (nres + 1) * ih + 30, 15, 0, 1, W - 40); }
-    else if (aviso[0]) { est_cor(cr, T.texto2, 1); est_texto(cr, aviso, W / 2.0, iy + (nres + 1) * ih + 30, 15, 0, 1, W - 40); }
+    if (pedindo) { est_cor(cr, T.texto2, 1); est_rotulo(cr, _("Buscando…"), W / 2.0, iy + (nres + 1) * ih + 30, W - 40, 15, 0, 1); }
+    else if (aviso[0]) { est_cor(cr, T.texto2, 1); est_rotulo(cr, aviso, W / 2.0, iy + (nres + 1) * ih + 30, W - 40, 15, 0, 1); }
     cairo_restore(cr);
 }
 static void publica(void) {
@@ -391,6 +392,7 @@ static void tecla(XKeyEvent *k) {
 
 static void ao_sinal(int s) { (void)s; sair = 1; }
 int main(int argc, char **argv) {
+    EST_TEXTO_RESPONSIVO = 1;   /* F6 (docs/36 §18): est_texto/est_botao/est_pilula com limite → curta, piso 0,85×, "…" */
     (void)argc; (void)argv;
     const char *png = getenv("TEMPO_PNG");
     if (png) {   /* prévia no PC, com o cache */

@@ -138,6 +138,11 @@ static void tecla_num(int k) {   /* '0'..'9', ',', 'b' (⌫), 'c' (limpar), 's' 
 static const char *TECLAS[16] = {"7", "8", "9", "⌫", "4", "5", "6", "C", "1", "2", "3", "±", "0", "00", ",", "⇅"};
 static const int TCOD[16] = {'7', '8', '9', 'b', '4', '5', '6', 'c', '1', '2', '3', 's', '0', 'z', ',', 't'};
 static double m = 10;
+/* F6 (24/12): número encolhe para caber (número não leva "…"; mesmos passos de 0,5 px do est_texto: a 100% sai igual) */
+static double cabe(const char *s, double tam, int neg, double maxw) {
+    double px = tam * EST_FONTE; while (px > 8 && est_mede_px(cr, s, px, neg) > maxw) px -= 0.5;
+    return px / EST_FONTE;
+}
 static void cartao_valor(double x, double y, double w, double h, const char *rot, const char *val, int un, int z, int destaque) {
     est_cartao(cr, x, y, w, h, 0);
     if (destaque) { est_cor(cr, T.destaque, 1); cairo_set_line_width(cr, 2.5); est_ret(cr, x + 1.5, y + 1.5, w - 3, h - 3, 13); cairo_stroke(cr); }
@@ -148,7 +153,7 @@ static void cartao_valor(double x, double y, double w, double h, const char *rot
     est_cor(cr, T.texto, 1); est_texto(cr, _(u->sim), bx + bw / 2, by + bh / 2 - 1, 17, 1, 1, bw - 16);
     est_cor(cr, T.texto2, 1); est_texto(cr, _(u->nome), bx + bw / 2, by + bh / 2 + 17, 11.5, 0, 1, bw - 12);
     zona(bx, by, bw, bh, z);
-    est_cor(cr, T.texto, 1); est_texto(cr, val, x + 16, y + h - 18, 34, 1, 0, bx - x - 26);
+    est_cor(cr, T.texto, 1); est_texto(cr, val, x + 16, y + h - 18, cabe(val, 34, 1, bx - x - 26), 1, 0, bx - x - 26);
 }
 static void desenha_conv(void) {
     double y0 = 52 + 16 + 8; int pais = W > H;
@@ -186,7 +191,7 @@ static void desenha_conv(void) {
     }
 }
 static void desenha_lista_opc(int n, const char *(*rot)(int), const char *(*sub)(int), int sel) {
-    double y0 = 52 + 16 + 8; int col = W > H ? 3 : 2; double cw = (W - m * (col + 1)) / col, ih = 62;
+    double y0 = 52 + 16 + 8; int col = W > H ? 3 : 2; double cw = (W - m * (col + 1)) / col, kf = EST_FONTE > 1 ? EST_FONTE : 1, ih = 62 * kf;
     int linhas = (n + col - 1) / col; if (y0 + linhas * ih > H) ih = (H - y0) / linhas;
     for (int i = 0; i < n; i++) {
         double x = m + (i % col) * (cw + m), y = y0 + (i / col) * ih;
@@ -267,7 +272,28 @@ static void toque(int z) {
     }
 }
 static void ao_sinal(int s) { (void)s; sair = 1; }
+/* prévia sem X (F6, 24/12): CONVERSOR_PNG=saida.png [CONVERSOR_W/_H] [CONVERSOR_TELA=0 comprimento|1 categorias|2 unidades|3 moedas] */
+static int previa(const char *png) {
+    tema_carrega(); idioma_inicia("conversor");
+    if (getenv("CONVERSOR_W")) W = atoi(getenv("CONVERSOR_W"));
+    if (getenv("CONVERSOR_H")) H = atoi(getenv("CONVERSOR_H"));
+    sup = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H); cr = cairo_create(sup);
+    int t = getenv("CONVERSOR_TELA") ? atoi(getenv("CONVERSOR_TELA")) : 0;
+    for (int c = 0; c < NCAT; c++) { ude[c] = 1; upara[c] = CATS[c].n > 2 ? 2 : 0; }
+    snprintf(ent, sizeof ent, "1234,5");
+    cat = 4;   /* volume: nomes longos (galão do Reino Unido) */
+    ude[4] = 8; upara[4] = 4;
+    if (t == 1) tela = T_CATS;
+    else if (t == 2) tela = T_UNID;
+    else if (t == 3) {
+        char b[] = "m\tUSD\tDólar americano\t5.4321\t0.3\t0\nm\tEUR\tEuro\t5.9876\t-0.1\t0\nm\tARS\tPeso argentino\t0.0054\t0\t0\n";
+        interpreta_cambio(b); cambio_t = time(NULL) - 7200; cambio_offline = 1; cat = 0; ude[0] = 1; upara[0] = 0;
+    }
+    desenha(); cairo_surface_write_to_png(sup, png); return 0;
+}
 int main(void) {
+    EST_TEXTO_RESPONSIVO = 1;   /* F6 (24/12): rótulos com limite abreviam / "…" em vez de encolher sem fim */
+    if (getenv("CONVERSOR_PNG")) return previa(getenv("CONVERSOR_PNG"));
     if (!(d = XOpenDisplay(NULL))) { fprintf(stderr, "conversor: sem DISPLAY\n"); return 1; }
     tema_carrega();
     if (est_ja_aberto(d, "conversor")) return 0;

@@ -7,7 +7,8 @@
  *  - cache em disco da última resposta boa (/root/.estacao/info/<nome>.txt): sem rede, o app mostra o que tinha;
  *  - som: info_toca abre a conexão num filho, confere o 200 e vira "mpg123 -q -" lendo do próprio socket (o token não
  *    aparece na linha de comando). Um pipe de estado fecha quando o mpg123 sai (o app percebe pelo select);
- *  - info_quebra: texto quebrado em linhas na largura (cairo), para manchetes e resumos.
+ *  - info_quebra: texto quebrado em linhas na largura (cairo), para manchetes e resumos. F6 (24/12): cada linha entra no
+ *    EST_TEXTO_LOG (texto-apps); o desenho não muda.
  * Os apps ignoram SIGCHLD (o kernel recolhe os filhos).
  */
 #ifndef INFO_CLIENTE_H
@@ -191,8 +192,10 @@ static __attribute__((unused)) int info_quebra(cairo_t *c, const char *s, double
         if (ultima) {   /* reticências na última linha */
             char t[1100]; snprintf(t, sizeof t, "%s…", lin); cairo_text_extents_t te; cairo_text_extents(c, t, &te);
             while (te.x_advance > larg && ult > 0) { ult--; while (ult && ((unsigned char)lin[ult] & 0xC0) == 0x80) ult--; lin[ult] = 0; snprintf(t, sizeof t, "%s…", lin); cairo_text_extents(c, t, &te); }
-            if (desenha) { cairo_move_to(c, x, y + nl * lh); cairo_show_text(c, t); }
-        } else if (desenha) { cairo_move_to(c, x, y + nl * lh); cairo_show_text(c, lin); }
+            if (desenha) { cairo_move_to(c, x, y + nl * lh); cairo_show_text(c, t); cairo_new_path(c);
+                if (est_tlog_ok) { cairo_text_extents_t t2; cairo_text_extents(c, t, &t2); est_tlog(c, t, x, y + nl * lh, t2.x_advance, tam * EST_FONTE, 1, 0, est_piso(tam * EST_FONTE)); } }
+        } else if (desenha) { cairo_move_to(c, x, y + nl * lh); cairo_show_text(c, lin); cairo_new_path(c);
+            if (est_tlog_ok) { cairo_text_extents_t t2; cairo_text_extents(c, lin, &t2); est_tlog(c, lin, x, y + nl * lh, t2.x_advance, tam * EST_FONTE, 0, 0, est_piso(tam * EST_FONTE)); } }
         nl++; p = q;
     }
     return nl;
